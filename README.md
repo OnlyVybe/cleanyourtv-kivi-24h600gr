@@ -17,6 +17,22 @@
 
 ---
 
+## Скриншоты
+
+**До → после** (стоковый лончер KIVI → новый домашний экран):
+
+![До и после](screenshots/before-after.png)
+
+| Домашний экран | Входы | Все приложения |
+|---|---|---|
+| ![Дом](screenshots/01-home.png) | ![Входы](screenshots/02-inputs.png) | ![Сетка](screenshots/03-apps-grid.png) |
+
+| Кабельное ТВ | Кинопоиск | Play Store |
+|---|---|---|
+| ![Кабельное ТВ](screenshots/05-cable-tv.png) | ![Кинопоиск](screenshots/04-kinopoisk.png) | ![Play Store](screenshots/06-play-store.png) |
+
+---
+
 ## Что это даёт
 
 | | До | После |
