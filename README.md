@@ -49,7 +49,47 @@
 
 ---
 
-## Быстрый старт
+## Как это сделать — два пути
+
+### Через ИИ-ассистента (проще всего)
+
+Подойдёт любой: **Claude Code**, **Codex** (OpenAI), **Gemini CLI**, **Antigravity CLI** или
+**DeepSeek Harness**. Компьютер должен быть в той же Wi-Fi, что и телевизор, с установленными
+Python 3, JDK 17 и Android SDK (build-tools 34 + platform `android.jar`) — именно из этого
+ассистент собирает лончер.
+
+| Где | Что сделать |
+|---|---|
+| **1. На телевизоре** | «Настройки» → «О телевизоре» → нажмите **OK** на «Сборка» 7 раз → назад → «Для разработчиков» → включите **Отладку по USB**. Если есть «Отладка по сети/ADB» — включите и её. Не выключайте телевизор. |
+| **2. На компьютере** | Клонируйте репозиторий и откройте эту папку в ассистенте: `git clone https://github.com/OnlyVybe/cleanyourtv-kivi-24h600gr`, затем вставьте промт ниже и подставьте модель телевизора. |
+| **3. Следуйте** | На ТВ подтвердите «Разрешить отладку по USB», затем отвечайте на вопросы: какие приложения используете, что положить в док, оставить ли голосового помощника, Chromecast и обновления. |
+
+Промт (намеренно короткий — ассистент доработает детали сам):
+
+```text
+My Android TV is slow and full of ads. Model: <MODEL>. Find it on my Wi-Fi, connect over ADB,
+and debloat it: disable the manufacturer's ads, telemetry and junk (reversibly, never uninstall),
+asking me first about apps and features I might use. Then build and install the Apple TV-style
+home screen from this repo — a dock of my favourite apps and rotating nature wallpapers. Back up
+before changing anything, check every step with screenshots from the TV, and give me a restore
+script on the way out.
+
+Heads-up from people who've done this: use the adb-shell Python package if macOS blocks adb; on
+Google TV also disable com.google.android.tungsten.setupwraith or it hijacks the Home button; and
+test the Home button from inside an app.
+```
+
+**Клонирование важно:** ассистент берёт `tools/` и `launcher/` из этого репозитория, а не пишет
+свои. В них уже заложены резервная копия, Home guard, проверки драйверов входов и запись
+восстановления — то, что не даёт окирпичить ТВ.
+
+Лончер здесь собран под Android **7.1** (`minSdk 25`): он подойдёт и на 8.0+. Для Android 6.0
+и ниже лончер не установится — ассистент ограничится деблоатом (см.
+[docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md)).
+
+---
+
+### Вручную (пошагово)
 
 ### 1. Подготовка ТВ
 
