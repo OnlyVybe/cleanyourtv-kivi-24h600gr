@@ -1,0 +1,14 @@
+{
+  "name": "Dark Classic",
+  "description": "Стандартная тема лончера: 5 приложений в доке (Okko, YouTube, Кинопоиск, Wink TV, VLC), 5 колонок в сетке, 12 фотообоев из launcher/assets/wallpapers.",
+  "dock_apps": [
+    "tv.okko.androidtv",
+    "com.google.android.youtube.tv",
+    "ru.kinopoisk.tv",
+    "ru.rt.video.app.tv",
+    "org.videolan.vlc"
+  ],
+  "columns": 5,
+  "hidden_apps": [],
+  "walls": "inherit"
+}

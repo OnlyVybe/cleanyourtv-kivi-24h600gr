@@ -11,7 +11,7 @@ launcher/*.aab
 launcher/debug.keystore
 launcher/local.properties
 
-# Готовый APK публикуется в Releases, а не в git: бинарники в репозитории не держим
+# The built APK goes to GitHub Releases, not to the tree: no prebuilt binaries in git
 release/
 
 # Screenshots taken during a session: they can show the Wi-Fi name or an account avatar
@@ -30,3 +30,7 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Add-on modules build output
+addons/*/build/
+addons/*/debug.keystore

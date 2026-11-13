@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KIVI 24H600GR (Android 7.1.1, 1280x720) build of the mihirgupta0900/tv-home launcher. -->
+<resources>
+    <!-- Dock apps, left to right. Apps that aren't installed are skipped. -->
+    <string-array name="dock_apps">
+        <item>tv.okko.androidtv</item>
+        <item>com.google.android.youtube.tv</item>
+        <item>ru.kinopoisk.tv</item>
+        <item>ru.rt.video.app.tv</item>
+        <item>org.videolan.vlc</item>
+    </string-array>
+
+    <!-- Never shown as tiles. -->
+    <string-array name="hidden_apps">
+    </string-array>
+
+    <!-- Opens the stock KIVI launcher, where Кабельное ТВ and the sources live. -->
+    <string name="live_tv_package" translatable="false">com.kivi.launcher_v2</string>
+
+    <!-- The manufacturer's own source picker, used if switching to an input directly fails. -->
+    <string name="input_picker_package" translatable="false">com.kivi.launcher_v2</string>
+
+    <!-- Tiles per row in the grid. -->
+    <integer name="columns">5</integer>
+</resources>
