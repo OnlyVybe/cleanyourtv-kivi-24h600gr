@@ -1,0 +1,197 @@
+# cleanyourtv for KIVI 24H600GR — деблоат Android TV 7.1.1 и Apple TV-style лончер
+
+Готовый набор для **KIVI 24H600GR** (`KiviTv`, Realtek, Android 7.1.1, SDK 25, 1 ГБ RAM):
+список отключённых пакетов, собранный и проверенный на реальном ТВ лончер в стиле Apple TV
+с русским интерфейсом, инструменты с защитными проверками и документация со всеми найденными
+подводными камнями этой прошивки.
+
+Это ответвление двух проектов — **[mihirgupta0900/tv-home](https://github.com/mihirgupta0900/tv-home)**
+(сам лончер) и **[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)** (процедура, инструменты,
+правила безопасности). См. [CREDITS.md](CREDITS.md).
+
+> **Главное, что нужно знать заранее:** на Android 7.1 лончер из cleanyourtv не устанавливается
+> (`minSdk 26`), поэтому здесь лежит адаптированная сборка tv-home под `minSdk 25`. А вход в
+> Google-аккаунт на этой прошивке **не работает** и починить его без перепрошивки нельзя:
+> прошивка запрещает менять системный WebView. Подробности — в
+> [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+
+---
+
+## Что это даёт
+
+| | До | После |
+|---|---|---|
+| Домашний экран | Стоковый KIVI-лончер с рекламными полками | Лончер в стиле Apple TV: часы, дата, фотообои, док, сетка приложений, «Входы» |
+| Язык интерфейса лончера | Английский | Русский |
+| Предзагруженный мусор | 20 активных пакетов | Отключены (`pm disable-user`, обратимо) |
+| Свободное место | ~1.7 ГБ | ~2.2 ГБ |
+| Отзывчивость | стандартные анимации | 0.5×, YouTube и лончер скомпилированы AOT |
+| Google Play services | 12.2.21 (2018) | 26.44.63 (последняя ветка для API 25) |
+| Google Play Store | 8.7.08 (заводская) | 48.8.07 `[8]` (последняя TV-сборка, работающая на 7.1) |
+
+Кабельное ТВ, тюнер, HDMI/AV/VGA/YPP входы, пульт, клавиатура и Play Services **не тронуты**.
+
+---
+
+## Быстрый старт
+
+### 1. Подготовка ТВ
+
+1. Настройки → **Для разработчиков** → **Отладка по USB** (на этой прошивке она же открывает
+   сетевой ADB на порту 5555).
+2. Узнайте IP телевизора: Настройки → Сеть → ваша сеть.
+
+Если пункта «Для разработчиков» нет: Настройки → О телевизоре → нажать **Сборка** 7 раз.
+
+### 2. Компьютер
+
+Нужен Python 3.9+ (Windows/Linux/macOS). Бинарник `adb` **не требуется**: подключение идёт через
+Python-пакет `adb-shell`.
+
+```bash
+python -m venv tools/venv
+tools/venv/bin/pip install -r tools/requirements.txt        # Linux/macOS
+tools\venv\Scripts\pip install -r tools\requirements.txt    # Windows
+```
+
+### 3. Резервная копия — обязательно
+
+```bash
+export TV_HOST=<tv ip>
+tools/venv/bin/python tools/tv.py 'pm list packages'        > backup/packages.txt
+tools/venv/bin/python tools/tv.py 'pm list packages -d'     > backup/disabled.txt
+tools/venv/bin/python tools/tv.py 'getprop'                 > backup/getprop.txt
+tools/venv/bin/python tools/tv.py 'settings list global'    > backup/settings-global.txt
+tools/venv/bin/python tools/tv.py 'settings list secure'    > backup/settings-secure.txt
+tools/venv/bin/python tools/tv.py 'settings list system'    > backup/settings-system.txt
+```
+
+`backup/` уже в `.gitignore`: там серийные номера и идентификаторы.
+
+### 4. Лончер
+
+```bash
+# Linux/macOS
+./launcher/build.sh
+# Windows
+powershell -File launcher/build.ps1
+```
+
+Скрипт собирает APK через `aapt2` + `javac` + `d8` + `zipalign` + `apksigner` (Gradle не нужен),
+затем ставит его на ТВ, делает домашним экраном и проверяет, что Home действительно переключился.
+
+Нужны: **JDK 17**, **Android build-tools 34**, **platform android-30** (`android.jar`).
+Пути задаются переменными `JAVA_HOME`, `ANDROID_HOME` — подробности в [docs/launcher.md](docs/launcher.md).
+
+### 5. Деблоат
+
+```bash
+export TV_HOST=<tv ip>
+tools/disable.ps1 examples/kivi-24h600gr/debloat.txt      # Windows
+tools/disable.sh  examples/kivi-24h600gr/debloat.txt      # Linux/macOS
+```
+
+Скрипт сам проверяет, что список не отключает Home, драйверы входов и обработчики каналов, и
+отказывается работать, если это так. Каждое изменение пишется в запись восстановления.
+
+### 6. Перезагрузка и сверка
+
+```bash
+tools/venv/bin/python tools/tv.py 'sync'
+sleep 15                      # Android пишет состояние пакетов на диск с задержкой
+tools/venv/bin/python tools/tv.py --reboot
+tools/venv/bin/python tools/tv.py 'pm list packages -d'    # сравните со своим списком
+```
+
+### 7. Закрыть отладку
+
+```bash
+tools/venv/bin/python tools/tv.py 'settings put global adb_enabled 0'
+tools/venv/bin/python tools/adb-closed.py <tv ip>          # должно сказать «port is closed»
+```
+
+На этой прошивке `ro.adb.secure` не задан: пока отладка включена, **любое устройство в вашей сети
+может получить shell без пароля**. Порт 5555 — plaintext.
+
+---
+
+## Установка приложений без Google-аккаунта
+
+Вход в Play на 7.1 не работает (см. [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md)), поэтому
+приложения ставятся APK-файлами:
+
+```bash
+tools/venv/bin/python tools/tv.py --push app.apk /data/local/tmp/app.apk
+tools/venv/bin/python tools/tv.py 'pm install -r /data/local/tmp/app.apk'
+```
+
+Для `.apkm`/`.apks` (split-APK) — через сессию установки:
+
+```bash
+tools/venv/bin/python tools/tv.py 'pm install-create -r -S 200000000'
+tools/venv/bin/python tools/tv.py 'pm install-write <session> base /data/local/tmp/base.apk'
+tools/venv/bin/python tools/tv.py 'pm install-write <session> split_config.armeabi_v7a /data/local/tmp/split.apk'
+tools/venv/bin/python tools/tv.py 'pm install-commit <session>'
+```
+
+Проверенные версии для Android 7.1 — в [docs/APPS.md](docs/APPS.md).
+
+---
+
+## Что в репозитории
+
+```
+launcher/                     Лончер tv-home, адаптированный под SDK 25, с русским интерфейсом
+  src/.../MainActivity.java   один файл: док, сетка, часы, обои, пилюли, меню входов
+  res/values/config.xml       док, скрытые приложения, пакет для «Кабельного ТВ», число колонок
+  assets/wallpapers/          12 фотообоев (CC BY-SA, см. WALLPAPER-CREDITS.md)
+  build.ps1 / build.sh        сборка и установка без Gradle
+  fix_assets.py               правит пути ресурсов, которые Windows-aapt2 пишет с обратными слэшами
+tools/                        Инструменты cleanyourtv с защитными проверками
+  tv.py                       ADB-клиент на adb-shell: probe, shell, скриншоты, push/pull, batch
+  disable.ps1                 деблоат по списку с проверками Home, входов и обработчиков
+  restore.ps1                 откат по записи состояния
+  recovery.py                 запись и воспроизведение состояний пакетов
+  adb-closed.py               проверка, что порт ADB закрыт
+examples/kivi-24h600gr/       Проверенный список деблоата и карточка устройства
+docs/                         Подробности: сборка, известные ограничения, приложения, отладка
+PROMPT.md                     Шаблон промта для ассистента на другой модели ТВ
+CREDITS.md                    Кем вдохновлено; что взято и что изменено
+```
+
+---
+
+## Частые вопросы
+
+**Это обратимо?** Да. Ничего не удаляется: `pm disable-user --user 0` и `pm enable --user 0`.
+Плюс `tools/restore.ps1` возвращает состояние, записанное до изменений. APK лончера удаляется
+`pm uninstall com.mihir.tvhome`, Home возвращается `cmd package set-home-activity --user 0 com.kivi.launcher_v2/.ui.home.HomeActivity`.
+
+**Сломается ли кабельное ТВ?** Нет, если не запускать поиск каналов. Тюнер и списки каналов живут
+в `com.realtek.dtv` / `com.realtek.tv.atv`, они не в списке. **Не запускайте «Автонастройку» ради
+эксперимента:** она перезаписывает список каналов, и вернуть прежний можно только повторным поиском
+в правильном источнике (Антенна или Кабель).
+
+**Почему в доке нет Кинопоиска/Wink?** Они есть в `config.xml` — если приложение не установлено,
+оно просто пропускается. Впишите свои пакеты.
+
+**Можно ли на другую модель KIVI?** Скорее всего да, но список пакетов сверяйте: он собран под
+эту прошивку. Начните с `PROMPT.md`.
+
+**Нужен ли root?** Нет. Нигде не используется.
+
+---
+
+## Лицензия
+
+Код — **MIT** (см. [LICENSE](LICENSE)). Фотографии обоев — **CC BY-SA**, авторы перечислены в
+[launcher/WALLPAPER-CREDITS.md](launcher/WALLPAPER-CREDITS.md), их нельзя перелицензировать под MIT.
+
+## Благодарности
+
+Собрано на плечах двух проектов — [подробно в CREDITS.md](CREDITS.md):
+
+- **[mihirgupta0900/tv-home](https://github.com/mihirgupta0900/tv-home)** — сам лончер: док, сетка,
+  часы, обои, меню входов. Здесь он адаптирован под Android 7.1 и переведён на русский.
+- **[Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv)** — процедура, инструменты
+  (`tv.py`, `disable.ps1`, `recovery.py`, `adb-closed.py`) и правила, которые не дают убить ТВ.
