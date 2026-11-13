@@ -1,4 +1,4 @@
-# Сборка лончера tv-home под Android 7.1 (SDK 25) и установка на ТВ — версия для Windows.
+﻿# Сборка лончера tv-home под Android 7.1 (SDK 25) и установка на ТВ — версия для Windows.
 # Linux/macOS: launcher/build.sh
 #
 #   powershell -File launcher\build.ps1            собрать и установить
@@ -8,6 +8,9 @@
 # Пример:
 #   $env:JAVA_HOME='C:\jdk-17'; $env:ANDROID_HOME='C:\Android\Sdk'; $env:TV_HOST='<ip>'
 #   powershell -File launcher\build.ps1
+#
+# Файл сохранён в UTF-8 с BOM: Windows PowerShell 5.1 без BOM читает его как ANSI и падает
+# на кириллице в сообщениях. Не пересохраняйте без BOM.
 param(
     [switch]$Build,
     [string]$TvHost = $env:TV_HOST
@@ -16,13 +19,13 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $repo = Split-Path -Parent $here
 
-if (-not $env:JAVA_HOME)    { throw 'задайте JAVA_HOME (JDK 17), например C:\jdk-17' }
-if (-not $env:ANDROID_HOME) { throw 'задайте ANDROID_HOME (внутри должны быть build-tools\34.0.0 и platforms\android-30)' }
+if (-not $env:JAVA_HOME)    { throw 'Set JAVA_HOME (JDK 17), e.g. C:\jdk-17' }
+if (-not $env:ANDROID_HOME) { throw 'Set ANDROID_HOME (must contain build-tools\34.0.0 and platforms\android-30)' }
 $JDK = $env:JAVA_HOME
 $BT  = Join-Path $env:ANDROID_HOME 'build-tools\34.0.0'
 $JAR = Join-Path $env:ANDROID_HOME 'platforms\android-30\android.jar'
-if (-not (Test-Path (Join-Path $BT 'aapt2.exe'))) { throw "нет $BT\aapt2.exe — проверьте ANDROID_HOME" }
-if (-not (Test-Path $JAR)) { throw "нет $JAR — установите platforms;android-30" }
+if (-not (Test-Path (Join-Path $BT 'aapt2.exe'))) { throw "No $BT\aapt2.exe - check ANDROID_HOME" }
+if (-not (Test-Path $JAR)) { throw "No $JAR - install platforms;android-30" }
 $env:PATH = "$JDK\bin;$BT;" + $env:PATH
 
 Set-Location $here
@@ -50,7 +53,7 @@ Copy-Item build\base.apk build\unsigned.apk -Force
 & "$JDK\bin\jar.exe" uf build\unsigned.apk -C build\dex classes.dex
 
 # 5. Windows-aapt2 пишет пути ресурсов с обратными слэшами (assets\wallpapers\01.jpg), Android ищет
-#    прямые (assets/wallpapers/01.jpg) — без этого шага фон остаётся градиентом вместо фотографии.
+#    прямые (assets/wallpapers/01.jpg) - без этого шага фон остаётся градиентом вместо фотографии.
 $py = Join-Path $repo 'tools\venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { $py = 'python' }
 & $py (Join-Path $here 'fix_assets.py') build\unsigned.apk build\fixed.apk
@@ -60,19 +63,23 @@ if ($LASTEXITCODE -ne 0) { Copy-Item build\unsigned.apk build\fixed.apk -Force }
 & "$BT\zipalign.exe" -f 4 build\fixed.apk build\aligned.apk
 if ($LASTEXITCODE -ne 0) { throw 'zipalign failed' }
 if (-not (Test-Path debug.keystore)) {
-    & "$JDK\bin\keytool.exe" -genkeypair -keystore debug.keystore -storepass android -keypass android `
-        -alias tvhome -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=tvhome" 2>&1 | Out-Null
+    # keytool пишет ход генерации в stderr, а при ErrorActionPreference='Stop' PowerShell считает это
+    # ошибкой. Ослабляем режим на время вызова и проверяем результат по файлу.
+    $ErrorActionPreference = 'Continue'
+    & "$JDK\bin\keytool.exe" -genkeypair -keystore debug.keystore -storepass android -keypass android -alias tvhome -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=tvhome" 2>&1 | Out-Null
+    $ErrorActionPreference = 'Stop'
+    if (-not (Test-Path debug.keystore)) { throw 'keytool failed to create debug.keystore' }
 }
 & "$BT\apksigner.bat" sign --ks debug.keystore --ks-pass pass:android --out build\tvhome.apk build\aligned.apk
 if ($LASTEXITCODE -ne 0) { throw 'apksigner failed' }
-Write-Output ("собрано build\tvhome.apk ({0} байт)" -f (Get-Item build\tvhome.apk).Length)
+Write-Output ("Built build\tvhome.apk ({0} bytes)" -f (Get-Item build\tvhome.apk).Length)
 
 if ($Build) { return }
 
 # 7. Установка и проверка, что Home действительно переключился
-if (-not $TvHost) { throw 'задайте -TvHost <ip> или $env:TV_HOST' }
+if (-not $TvHost) { throw 'Pass -TvHost <ip> or set $env:TV_HOST' }
 $tvPy = Join-Path $repo 'tools\tv.py'
-if (-not (Test-Path $py)) { throw 'нет venv: python -m venv tools\venv; tools\venv\Scripts\pip install -r tools\requirements.txt' }
+if (-not (Test-Path $py)) { throw 'No venv: python -m venv tools\venv; tools\venv\Scripts\pip install -r tools\requirements.txt' }
 $env:TV_HOST = $TvHost
 
 & $py -I $tvPy --push build\tvhome.apk /data/local/tmp/tvhome.apk
@@ -84,8 +91,9 @@ Start-Sleep -Seconds 4
 
 $focus = (& $py -I $tvPy 'dumpsys window | grep mCurrentFocus' 2>$null) -join "`n"
 if ($focus -match 'com\.mihir\.tvhome') {
-    Write-Output 'OK: Home теперь com.mihir.tvhome'
+    Write-Output 'OK: Home is now com.mihir.tvhome'
 } else {
-    Write-Warning "Home не переключился. Сейчас на экране:`n$focus`nСтоковый лончер не тронут. Вернуть Home: cmd package set-home-activity --user 0 com.kivi.launcher_v2/.ui.home.HomeActivity"
+    Write-Warning ("Home did not switch. On screen now:" + [Environment]::NewLine + $focus)
+    Write-Warning 'The stock launcher is untouched. Restore Home with: cmd package set-home-activity --user 0 com.kivi.launcher_v2/.ui.home.HomeActivity'
     exit 1
 }
