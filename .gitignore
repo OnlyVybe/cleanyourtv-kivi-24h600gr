@@ -11,6 +11,9 @@ launcher/*.aab
 launcher/debug.keystore
 launcher/local.properties
 
+# Готовый APK публикуется в Releases, а не в git: бинарники в репозитории не держим
+release/
+
 # Screenshots taken during a session: they can show the Wi-Fi name or an account avatar
 shots/
 
