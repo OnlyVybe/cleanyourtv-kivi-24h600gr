@@ -70,6 +70,11 @@ tools/venv/bin/python tools/tv.py 'settings list system'    > backup/settings-sy
 
 ### 4. Лончер
 
+Самый быстрый путь — взять собранный APK из раздела **Releases** и поставить его:
+[docs/INSTALL-APK.md](docs/INSTALL-APK.md) (там же SHA-256 и откат).
+
+Если хотите собрать сами:
+
 ```bash
 # Linux/macOS
 ./launcher/build.sh
