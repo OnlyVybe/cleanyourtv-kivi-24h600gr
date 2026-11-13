@@ -1,0 +1,15 @@
+# Нормализация переводов строк: в репозитории LF, в рабочей копии — по платформе.
+* text=auto eol=lf
+
+# Скрипты, которые должны остаться исполняемыми после клонирования
+*.sh           text eol=lf
+launcher/build.sh   text eol=lf
+
+# Windows-скрипты: CRLF удобнее для редакторов, но git отдаст их и с LF
+*.ps1          text eol=crlf
+
+# Бинарное
+*.png          binary
+*.jpg          binary
+*.apk          binary
+*.keystore     binary

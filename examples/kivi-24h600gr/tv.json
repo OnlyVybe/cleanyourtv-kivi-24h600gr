@@ -1,0 +1,13 @@
+{
+  "tv": "KIVI 24H600GR 24\" HD (device KiviTv, Realtek ATV, Android 7.1.1)",
+  "brand": "KIVI",
+  "model": "24H600GR",
+  "device": "KiviTv",
+  "platform": "RealtekATV",
+  "android": "7.1.1",
+  "sdk": 25,
+  "build": "RealtekATV-userdebug 7.1.1 NMF26Q",
+  "launcher": "com.mihir.tvhome",
+  "stock_launcher": "com.kivi.launcher_v2",
+  "notes": "Android 7.1.1 (SDK 25) with a 1 GB RAM Realtek board. Debloat verified across reboots. The reference launcher in launcher/ is built for this set with minSdk 25; the stock KIVI launcher is kept enabled because Sources and Cable TV live there. Google Play services 26.44.63 (080306) is the newest branch that still installs on API 25; Play Store 48.8.07 [8] is the newest Android TV build that works. Google sign-in cannot complete: the firmware pins AOSP WebView 52 and refuses cmd webviewupdate set-webview-implementation, so the account pages do not run. Kinopoisk 2.192.3 runs; Wink TV 1.45.3.2 installs but reports a bad connection; VK Video needs API 28; IVI has no APK on mirrors."
+}

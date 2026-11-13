@@ -1,0 +1,56 @@
+# KIVI 24H600GR (KiviTv) — Android 7.1.1 (SDK 25), RealtekATV-userdebug 7.1.1 NMF26Q
+#
+# Everything here is DISABLED, never uninstalled: `pm disable-user --user 0`.
+# Undo one package:  tools/tv.py "pm enable --user 0 <package>"
+# Undo the whole list: tools/restore.ps1 -Stock com.kivi.launcher_v2 examples/kivi-24h600gr/debloat.txt
+#
+# Apply with the guarded script (it refuses lists that would break Home or the TV inputs):
+#   $env:TV_HOST='<tv ip>'; tools/disable.ps1 examples/kivi-24h600gr/debloat.txt
+#
+# Notes from this set:
+# - Home is com.kivi.launcher_v2. It is deliberately NOT in this list: the new launcher needs a
+#   fallback, and the stock KIVI launcher is also where "Источники / Кабельное ТВ" lives.
+# - The on-screen keyboard is com.wezom.kiviremoteserver. It is also the IME and it exposes the
+#   IPlayerControl service the stock launcher uses: never disable it.
+# - com.hikeen.setupwizard answers HOME as well, but the firmware already disables that component.
+# - com.hikeen.factorymenu is a factory menu. Never start it, not even to look.
+# - net.megogo.tv.preinstall is kept: disable.ps1's handler guard saw it answering the channel
+#   VIEW intent, so with it off the input tiles can stop opening the TV.
+
+# Preloaded extras and test apps
+com.realtek.avcapture.test
+com.realtek.camera
+com.android.browser
+com.android.gallery3d
+com.android.soundrecorder
+com.android.printspooler
+com.google.android.printservice.recommendation
+com.google.android.landscape
+
+# Google idle helpers and partner customizations (this set does not use the Google Leanback launcher)
+com.android.wallpaper.livepicker
+com.android.wallpaperbackup
+com.google.android.instantapps.supervisor
+com.google.android.feedback
+com.google.android.tv.bugreportsender
+com.google.android.apps.turbo
+com.google.android.leanbacklauncher.partnerwidget
+com.google.android.leanbacklauncher.partnercustomizer
+com.google.android.tvsetup.partnercustomizer
+
+# Owner's choice: these are not used here. Comment out any line you want to keep.
+tv.lsoft.android.allinclusive_stb
+com.google.android.katniss
+
+# An older preloaded KIVI launcher in /system/app/demo. Not Home, and its accessibility service is
+# not enabled, so it is a second unused app.
+com.wezom.kivilauncher
+
+# Deliberately kept enabled:
+#   YouTube, Okko, VLC, TeamViewer QuickSupport
+#   firmware updaters: com.adups.fota, com.adups.fota.sysoper, com.redhotapp.kiviupdate, com.realsil.ota
+#   casting: com.rtk.android.miracast, com.funshion.airplay, com.funshion.tvdlnarender
+#   input stack: all com.realtek.* (tuner, HDMI/AV/VGA/YPP inputs), com.android.tv, com.android.tv.settings
+#   launcher + remote: com.kivi.launcher_v2, com.wezom.kiviremoteserver, com.kivi.authorizer,
+#   com.hikeen.keyboardplate
+#   Play: com.android.vending, com.google.android.gms, com.google.android.gsf

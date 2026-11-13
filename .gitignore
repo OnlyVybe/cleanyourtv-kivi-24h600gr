@@ -1,0 +1,29 @@
+# Local dumps from your own TV: serial numbers, Android ID, Wi-Fi names
+backup/
+
+# Recovery records written by tools/recovery.py
+*.recovery.json
+
+# Build output of the launcher
+launcher/build/
+launcher/*.apk
+launcher/*.aab
+launcher/debug.keystore
+launcher/local.properties
+
+# Screenshots taken during a session: they can show the Wi-Fi name or an account avatar
+shots/
+
+# Scratch notes and uiautomator dumps
+work/
+
+# Python
+tools/venv/
+__pycache__/
+*.pyc
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
